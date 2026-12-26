@@ -18,6 +18,7 @@ jobs:
         cd build
         cmake -DCMAKE_BUILD_TYPE=Release ..
         make
+        ctest --output-on-failure
 
   win-build:
     runs-on: windows-latest

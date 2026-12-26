@@ -58,7 +58,7 @@ CommandWindow::CommandWindow(QWidget *parent) :
 	commandOutput(new QPlainTextEdit(this)),
 	runButton(new QPushButton(tr("Run command"), this))
 {
-	setWindowTitle(tr("Heimdall"));
+	setWindowTitle(tr("Heimdall Frontend %1").arg(QCoreApplication::applicationVersion()));
 	resize(760, 620);
 
 	heimdallExecutable = QStandardPaths::findExecutable(

@@ -31,6 +31,9 @@ directly and displays its usage text and output; it does not add commands or
 change command behavior. The `heimdall` executable must be beside the frontend
 or available in `PATH`. On Linux, Qt 6's Wayland platform plugin must also be
 installed for native Wayland sessions.
+The frontend follows the desktop's color scheme when supported, using a
+GitHub-inspired dark palette, and shows its version in the window title. Its
+window icon uses `Assets/Heimdall.png`.
 
 For AppImage packaging, `packaging/assemble-appdir.py --help` describes the
 required release binaries, standalone sharun, and matching Qt 6 plugins. Run
@@ -41,6 +44,8 @@ bundled Wayland libraries and host graphics drivers.
 With Weston and a C compiler installed, run
 `python3 packaging/check-wayland.py <AppDir>` to exercise that configuration
 against a simulated incompatible host EGL driver.
+The AppDir includes the supplied icon and `versions.json`, containing both the
+frontend version and the bundled Heimdall CLI version.
 
 ## Free & Open Source
 

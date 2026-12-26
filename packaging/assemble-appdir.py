@@ -2,13 +2,12 @@
 """Assemble an AppDir from Linux release binaries and a standalone sharun."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import re
 import shutil
-import struct
 import subprocess
-import zlib
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--binaries", type=Path, required=True, help="directory containing both Heimdall binaries")
@@ -16,6 +15,18 @@ parser.add_argument("--sharun", type=Path, required=True, help="standalone sharu
 parser.add_argument("--qt-plugins", type=Path, required=True, help="Qt 6 plugin directory")
 parser.add_argument("--output", type=Path, required=True, help="new AppDir directory")
 args = parser.parse_args()
+
+frontend_version = (args.binaries / "heimdall-frontend.version").read_text().strip()
+if not re.fullmatch(r"\d+\.\d+\.\d+", frontend_version):
+    raise SystemExit("Invalid frontend version in heimdall-frontend.version")
+cli_version = subprocess.check_output(
+    [str((args.binaries / "heimdall").resolve()), "version"], text=True
+).strip()
+if not cli_version:
+    raise SystemExit("Heimdall did not report a CLI version")
+icon = Path(__file__).resolve().parent.parent / "Assets" / "Heimdall.png"
+if not icon.is_file():
+    raise SystemExit(f"Missing application icon: {icon}")
 
 root = args.output.resolve()
 if root.exists():
@@ -55,28 +66,13 @@ for required in ("libqwayland-generic.so", "libqxcb.so", "libqoffscreen.so"):
     "[Desktop Entry]\nType=Application\nName=Heimdall\n"
     "Comment=Heimdall firmware flashing frontend\n"
     "Exec=heimdall-frontend\nIcon=heimdall\nCategories=Utility;\nTerminal=false\n"
+    f"X-AppImage-Version={frontend_version}\n"
 )
-
-rows = []
-for y in range(128):
-    row = bytearray([0])
-    for x in range(128):
-        white = ((30 <= x < 44 or 84 <= x < 98) and 24 <= y < 104
-                 or 44 <= x < 84 and 57 <= y < 71)
-        row.extend((255, 255, 255, 255) if white else (32, 74, 135, 255))
-    rows.append(row)
-
-
-def chunk(name, data):
-    return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
-
-
-png = (b"\x89PNG\r\n\x1a\n"
-       + chunk(b"IHDR", struct.pack(">IIBBBBB", 128, 128, 8, 6, 0, 0, 0))
-       + chunk(b"IDAT", zlib.compress(b"".join(rows)))
-       + chunk(b"IEND", b""))
-(root / "heimdall.png").write_bytes(png)
-(root / ".DirIcon").write_bytes(png)
+(root / "versions.json").write_text(json.dumps({
+    "frontend": frontend_version, "heimdall_cli": cli_version,
+}, indent=2) + "\n")
+shutil.copy2(icon, root / "heimdall.png")
+shutil.copy2(icon, root / ".DirIcon")
 
 scan = list((root / ".bin").glob("heimdall*"))
 scan += [path for path in (root / "plugins").rglob("*.so") if path.is_file()]

@@ -19,12 +19,23 @@
  THE SOFTWARE.*/
 
 #include <QApplication>
+#include <QIcon>
 
 #include "commandwindow.h"
+#ifdef Q_OS_LINUX
+#include "systemtheme.h"
+#endif
 
 int main(int argc, char *argv[])
 {
 	QApplication application(argc, argv);
+	application.setApplicationName(QStringLiteral("Heimdall Frontend"));
+	application.setApplicationVersion(QStringLiteral(HEIMDALL_FRONTEND_VERSION));
+	application.setWindowIcon(QIcon(QStringLiteral(":/heimdall.png")));
+
+#ifdef Q_OS_LINUX
+	SystemTheme systemTheme(&application);
+#endif
 
 	CommandWindow window;
 	window.show();
