@@ -32,6 +32,11 @@ change command behavior. The `heimdall` executable must be beside the frontend
 or available in `PATH`. On Linux, Qt 6's Wayland platform plugin must also be
 installed for native Wayland sessions.
 
+For AppImage packaging, `packaging/assemble-appdir.py --help` describes the
+required release binaries, standalone sharun, and matching Qt 6 plugins. Run
+`python3 packaging/check-appdir.py <AppDir>` before packaging to verify that Qt
+loads the bundled platform plugin rather than the host's Qt installation.
+
 ## Free & Open Source
 
 Heimdall is both free and open source. It is licensed under the MIT license (see LICENSE).
