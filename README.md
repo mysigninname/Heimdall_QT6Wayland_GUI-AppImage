@@ -36,6 +36,11 @@ For AppImage packaging, `packaging/assemble-appdir.py --help` describes the
 required release binaries, standalone sharun, and matching Qt 6 plugins. Run
 `python3 packaging/check-appdir.py <AppDir>` before packaging to verify that Qt
 loads the bundled platform plugin rather than the host's Qt installation.
+The AppImage uses Qt's software rendering for its widgets, avoiding a mixture of
+bundled Wayland libraries and host graphics drivers.
+With Weston and a C compiler installed, run
+`python3 packaging/check-wayland.py <AppDir>` to exercise that configuration
+against a simulated incompatible host EGL driver.
 
 ## Free & Open Source
 

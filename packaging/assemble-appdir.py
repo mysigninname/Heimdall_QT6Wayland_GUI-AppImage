@@ -44,6 +44,12 @@ for required in ("libqwayland-generic.so", "libqxcb.so", "libqoffscreen.so"):
 
 # Qt resolves qt.conf relative to the sharun launcher, not the .bin payload.
 (root / "bin" / "qt.conf").write_text("[Paths]\nPlugins=../plugins\n")
+# This Widgets frontend uses raster rendering; avoid loading host EGL/GL drivers
+# against the bundle's potentially older Wayland and graphics libraries.
+(root / ".env").write_text(
+    "QT_WAYLAND_CLIENT_BUFFER_INTEGRATION=none\n"
+    "QT_XCB_GL_INTEGRATION=none\n"
+)
 (root / ".app").write_text("heimdall-frontend\n")
 (root / "heimdall.desktop").write_text(
     "[Desktop Entry]\nType=Application\nName=Heimdall\n"
