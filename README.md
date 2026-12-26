@@ -21,6 +21,17 @@ Samsung-developed protocol typically referred to as the 'Odin 3 protocol'.
 
 USB communication in Heimdall is handled by the popular open-source USB library, [libusb](http://libusb.info).
 
+## Qt 6 Frontend
+
+The `heimdall-frontend` application provides a Qt 6 GUI for the original Heimdall
+actions: `close-pc-screen`, `detect`, `download-pit`, `flash`, `help`, `info`,
+`print-pit`, and `version`. Select an action, enter the same arguments accepted
+by the command-line application, and run it. The frontend invokes Heimdall
+directly and displays its usage text and output; it does not add commands or
+change command behavior. The `heimdall` executable must be beside the frontend
+or available in `PATH`. On Linux, Qt 6's Wayland platform plugin must also be
+installed for native Wayland sessions.
+
 ## Free & Open Source
 
 Heimdall is both free and open source. It is licensed under the MIT license (see LICENSE).
